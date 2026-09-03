@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { Mail, Copy, Check, Send, ArrowUpRight } from 'lucide-react';
 import { GithubIcon, LinkedinIcon } from './Icons';
+import { useForm, ValidationError } from '@formspree/react';
 
 export const ContactSection: React.FC = () => {
   const [copied, setCopied] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
+  const [state, handleSubmit] = useForm('moeqwyel');
   const [formData, setFormData] = useState({ name: '', email: '', message: '' });
 
   const email = 'nkchinmayanandunk@gmail.com';
@@ -13,16 +14,6 @@ export const ContactSection: React.FC = () => {
     navigator.clipboard.writeText(email);
     setCopied(true);
     setTimeout(() => setCopied(false), 2500);
-  };
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!formData.name || !formData.email || !formData.message) return;
-    setSubmitted(true);
-    setTimeout(() => {
-      setSubmitted(false);
-      setFormData({ name: '', email: '', message: '' });
-    }, 4000);
   };
 
   return (
@@ -172,7 +163,7 @@ export const ContactSection: React.FC = () => {
                 Submit a note directly to my inbox.
               </p>
 
-              {submitted ? (
+              {state.succeeded ? (
                 <div
                   style={{
                     backgroundColor: 'var(--color-canvas-soft)',
@@ -198,12 +189,14 @@ export const ContactSection: React.FC = () => {
                     </label>
                     <input
                       type="text"
+                      name="name"
                       required
                       placeholder="e.g. Alex Rivera"
                       className="text-input"
                       value={formData.name}
                       onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                     />
+                    <ValidationError field="name" errors={state.errors} />
                   </div>
 
                   <div>
@@ -212,12 +205,14 @@ export const ContactSection: React.FC = () => {
                     </label>
                     <input
                       type="email"
+                      name="email"
                       required
                       placeholder="name@company.com"
                       className="text-input"
                       value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                     />
+                    <ValidationError field="email" errors={state.errors} />
                   </div>
 
                   <div>
@@ -225,6 +220,7 @@ export const ContactSection: React.FC = () => {
                       Message
                     </label>
                     <textarea
+                      name="message"
                       required
                       rows={4}
                       placeholder="Discussing a backend role or technical system..."
@@ -232,11 +228,17 @@ export const ContactSection: React.FC = () => {
                       value={formData.message}
                       onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                     />
+                    <ValidationError field="message" errors={state.errors} />
                   </div>
 
-                  <button type="submit" className="button-primary" style={{ width: '100%', height: '44px' }}>
+                  <button 
+                    type="submit" 
+                    disabled={state.submitting} 
+                    className="button-primary" 
+                    style={{ width: '100%', height: '44px', opacity: state.submitting ? 0.7 : 1 }}
+                  >
                     <Send size={16} />
-                    <span>Send Message</span>
+                    <span>{state.submitting ? 'Sending...' : 'Send Message'}</span>
                   </button>
                 </form>
               )}
